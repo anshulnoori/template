@@ -1,0 +1,9 @@
+.direnv/
+.envrc.local
+.pre-commit-config.yaml
+result
+result-*
+
+# OS and agent tooling
+.DS_Store
+.amp/

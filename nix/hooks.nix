@@ -69,11 +69,5 @@
     checks.pre-commit = config.pre-commit.settings.run.overrideAttrs {
       GIT_CONFIG_NOSYSTEM = "1";
     };
-
-    devShells.default = pkgs.mkShellNoCC {
-      inputsFrom = [config.devShells.project];
-      packages = config.pre-commit.settings.enabledPackages ++ [pkgs.pre-commit];
-      shellHook = config.pre-commit.installationScript;
-    };
   };
 }

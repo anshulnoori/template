@@ -1,5 +1,5 @@
 {
-  description = "A new project";
+  description = "Shared Nix setup for new projects: formatting, Git hooks, and a project skeleton";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -8,8 +8,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-
-    import-tree.url = "github:vic/import-tree";
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
@@ -23,6 +21,27 @@
   };
 
   outputs = inputs:
-    inputs.flake-parts.lib.mkFlake {inherit inputs;}
-    (inputs.import-tree ./nix);
+    inputs.flake-parts.lib.mkFlake {inherit inputs;} ({flake-parts-lib, ...}: let
+      module = flake-parts-lib.importApply ./nix {inherit inputs;};
+    in {
+      imports = [module];
+
+      flake = {
+        flakeModules.default = module;
+        templates.default = {
+          path = ./project;
+          description = "A new project that imports flakeModules.default";
+        };
+      };
+
+      perSystem = {
+        config,
+        pkgs,
+        ...
+      }: {
+        devShells.default = pkgs.mkShellNoCC {
+          inputsFrom = [config.pre-commit.devShell];
+        };
+      };
+    });
 }
