@@ -7,3 +7,8 @@ result-*
 # OS and agent tooling
 .DS_Store
 .amp/
+
+# Zig build output and fetched packages
+.zig-cache/
+zig-out/
+zig-pkg/
